@@ -1,1 +1,34 @@
-Welcome to the POC wiki!
+Welcome to the POC wiki !
+
+
+                              Inter vLAN traffic to leaf via Spine
+                                                                             +       +
+        +-------------------------------->                            irb.100|       | irb.200
+        |                                                             v100   |       | v200
+        |           DM needs to push switch config                10.10.10.100       20.20.20.100
+        |           based on Internal VRF to Spine.                         +---------+  Edge routing table is pointing 
+        |                                                                   | qfx-3   |  to upstream MX ( this default 
+        |         +----------------------------------------------+----------+         +----------+ is leaked to leaf via
+        |         |                                              |          |         |          | type-5) 
+        |         |                                              |          +---------+          |
+        |         |                                              |                               |
+        |         |                                              |                               |
+        +         |                                              |                               |
+                  |                                              |                               |
+                  |                                              |                               |
+   Internal VRF of LR         Intra vLAN traffic directly        |                               |
+                  |        +--to leaf-------------->             |                               |
+                  |                                         +----+----+                     +----+----+
+          +-------+-------+ Individual VNs config           |         |                     |         |
+          |               | pushed to Leaf by DM.           | qfx-2   +---------------------+ qfx-1   +------+
+          | Contrail      +---------------------------------+         |                     |         |      |
+          |               |                                 +-----+---+                     +---------+      |
+          ++--------------+                                       | v100                        |>200        |
+           |              |                        10.10.10.10    | vni-1100    20.20.20.20     +vni-1200    | 10.10.10.11
+           |              |                    00:e0:81:ce:ef:da  |            00:e0:81:ce:ed:0e|            | 00:25:90:c4:76:5d
+           |              |                                   +---+--+                       +-----+      +--+--+
+10.10.10.12|              |20.20.20.21                        | j6   |                       | j4  |      | g11 |
+    +-------+            +-------+                            |      |                       |     |      |     |
+    +vn1_vm1|            +vn2_vm1|                            +------+                       +-----+      +-----+
+    |       |            |       |
+    +-------+            +-------+
